@@ -1,0 +1,508 @@
+{
+  "name": "Course 6 - AI Social Content Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "ddd4bfa5-f5ee-49f6-9479-18035ad846e0",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "course6-content-review",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "3d8df7e3-bb85-4975-9d32-00bb9452446c",
+      "name": "Streamlit Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ],
+      "webhookId": "d42dc01a-5098-44d2-b01d-c3a8c1070b75"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "242a2d22-5ef3-4c76-a95c-8b6a169e501c",
+              "name": "brand_name",
+              "value": "={{ $json.body?.brand_name || 'FinEdge Mumbai' }}",
+              "type": "string"
+            },
+            {
+              "id": "7985fb65-fe8c-49e1-9269-f6ba0d54a720",
+              "name": "brand_voice",
+              "value": "={{ $json.body?.brand_voice || 'Professional, authoritative, educational, clear' }}",
+              "type": "string"
+            },
+            {
+              "id": "8d059812-2c7e-4742-9291-405e4d524f5d",
+              "name": "target_audience",
+              "value": "={{ $json.body?.audience || 'Fintech leaders, customers, partners, and technology professionals' }}",
+              "type": "string"
+            },
+            {
+              "id": "a09ee420-eb8c-451f-bb46-de5d190835a8",
+              "name": "content_goal",
+              "value": "={{ $json.body?.key_message || 'Create consistent on-brand fintech thought-leadership content' }}",
+              "type": "string"
+            },
+            {
+              "id": "8907bc26-b390-4cd1-b092-71366751e220",
+              "name": "tone",
+              "value": "={{ $json.body?.tone || 'Professional and concise' }}",
+              "type": "string"
+            },
+            {
+              "id": "32d54784-f7de-4ef3-865f-66b6e33c9005",
+              "name": "topic",
+              "value": "={{ $json.body?.topic || 'AI and automation in fintech' }}",
+              "type": "string"
+            },
+            {
+              "id": "815b4766-35a6-4541-9d05-50aaba1d457f",
+              "name": "confidence_threshold",
+              "value": "={{ $json.body?.minimum_confidence ?? 0.8 }}",
+              "type": "number"
+            },
+            {
+              "id": "97dc546d-a256-49ce-92e9-0954003d1649",
+              "name": "dry_run",
+              "value": "={{ $json.body?.dry_run ?? true }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97c20d4b-b851-40aa-95d7-f1dfe8c2f6d2",
+      "name": "Brand Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://course6-backend:8000/linkedin",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({\n  brand_name: $json.brand_name,\n  brand_voice: $json.brand_voice,\n  topic: $json.topic,\n  audience: $json.target_audience,\n  key_message: $json.content_goal,\n  tone: $json.tone,\n  minimum_confidence: $json.confidence_threshold,\n  dry_run: $json.dry_run\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "15175841-b824-4f65-80a9-69ab4c6d7e60",
+      "name": "AutoGen Microservice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f73d0814-725d-4799-8391-073e11915efd",
+              "name": "draft",
+              "value": "={{ $json.draft }}",
+              "type": "string"
+            },
+            {
+              "id": "7db94d3e-ec07-4de1-bff9-78067d83fc20",
+              "name": "confidence",
+              "value": "={{ $json.confidence }}",
+              "type": "number"
+            },
+            {
+              "id": "a005c154-5066-448d-bb13-0051561cfefe",
+              "name": "hashtags",
+              "value": "={{ $json.hashtags }}",
+              "type": "array"
+            },
+            {
+              "id": "5eaf2d15-4c6f-45da-b476-882a9fff99b2",
+              "name": "final_post",
+              "value": "={{ $json.draft + '\\n\\n' + ($json.hashtags || []).join(' ') }}",
+              "type": "string"
+            },
+            {
+              "id": "1cb84ccc-70db-425c-a031-3c24c8ea40ad",
+              "name": "confidence_threshold",
+              "value": 0.8,
+              "type": "number"
+            },
+            {
+              "id": "54bc38c2-3386-4e30-91f4-dfdbffdabc33",
+              "name": "dry_run",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f94e142-53b8-41ea-811b-4330ffb6861f",
+      "name": "Compose Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "acc57f63-7d06-45ca-adca-63f698df03f5",
+              "leftValue": "={{ $json.confidence }}",
+              "rightValue": "={{ $json.confidence_threshold }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "8d22e1eb-265a-4cbf-9c0a-550111dc5592",
+              "leftValue": "={{ $json.dry_run }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "721b483c-f681-4f13-8abf-9577366ef886",
+      "name": "Approval Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9079cc04-9d96-4217-a679-c041af9265eb",
+              "name": "publish_status",
+              "value": "ready_for_linkedin",
+              "type": "string"
+            },
+            {
+              "id": "22e31812-b483-47c3-b573-15bd22955130",
+              "name": "publish_mode",
+              "value": "simulated_due_to_api_restriction",
+              "type": "string"
+            },
+            {
+              "id": "526daa49-e9ad-4184-9afe-6c3e5209b3ff",
+              "name": "final_post",
+              "value": "={{ $json.final_post }}",
+              "type": "string"
+            },
+            {
+              "id": "97add902-5a75-4fb6-8478-b11af5c4c949",
+              "name": "confidence",
+              "value": "={{ $json.confidence }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "168f80f3-335a-44de-a49a-b6aa5070dfb5",
+      "name": "Approved - Simulate LinkedIn Publish",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1616,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f413a820-5c72-4015-8019-f3172ebb88c5",
+              "name": "review_status",
+              "value": "needs_human_review",
+              "type": "string"
+            },
+            {
+              "id": "3f9d6039-da1f-4bb2-9814-fab6e016a40c",
+              "name": "publish_status",
+              "value": "blocked",
+              "type": "string"
+            },
+            {
+              "id": "9b184536-58a0-45a1-9059-2c17916d6cad",
+              "name": "review_message",
+              "value": "={{ 'Course-6 review required\\n\\n' + $json.final_post + '\\n\\nConfidence: ' + $json.confidence }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5ce5778e-c8fe-4f1c-a4fa-515c79ecdf54",
+      "name": "Prepare Slack Review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1616,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR_WEBHOOK_HERE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  text: $json.review_message\n}) }}",
+        "options": {}
+      },
+      "id": "7c0eda98-a2ca-4f64-80e6-0165b3dabf62",
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1888,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bafab8da-f6af-4ab5-a7a9-cd0ee06d576f",
+              "name": "audit_timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "ee191e7f-73a1-4646-87dd-fb7dc9eee606",
+              "name": "audit_status",
+              "value": "={{ $json.publish_status || $json.review_status || 'completed' }}",
+              "type": "string"
+            },
+            {
+              "id": "53594eb1-de43-4a6e-b028-ee129a891a96",
+              "name": "audit_confidence",
+              "value": "={{ $json.confidence }}",
+              "type": "number"
+            },
+            {
+              "id": "06c9b086-86ba-4fd4-95cc-72050c77c9f8",
+              "name": "audit_draft",
+              "value": "={{ $json.final_post }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a0709920-eee3-4a09-92b8-cf524640773c",
+      "name": "Audit Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2176,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        784,
+        128
+      ],
+      "id": "d3c61166-efa5-4940-aa7c-733f0823ce1f",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Streamlit Webhook": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brand Config": {
+      "main": [
+        [
+          {
+            "node": "AutoGen Microservice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AutoGen Microservice": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Final": {
+      "main": [
+        [
+          {
+            "node": "Approval Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Gate": {
+      "main": [
+        [
+          {
+            "node": "Approved - Simulate LinkedIn Publish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Slack Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved - Simulate LinkedIn Publish": {
+      "main": [
+        [
+          {
+            "node": "Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Slack Review": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Notification": {
+      "main": [
+        [
+          {
+            "node": "Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Compose Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "41f1025f-8aab-42a8-aa0f-3a40d4eb98ae",
+  "meta": {
+    "instanceId": "44a4504e31a5d1d57ebd5e1e10c7b93e56006a08f853d93b34dce0eef71b78d7"
+  },
+  "nodeGroups": [],
+  "id": "NJnoGNsVskeADeo5",
+  "tags": []
+}

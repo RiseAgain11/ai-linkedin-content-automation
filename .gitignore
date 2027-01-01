@@ -1,0 +1,15 @@
+# Secret environment files
+.env
+backend/.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Logs and generated data
+data/audit_logs/
+
+# Editor / OS files
+.vscode/
+.DS_Store
